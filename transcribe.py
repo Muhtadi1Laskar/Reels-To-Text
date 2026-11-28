@@ -6,36 +6,33 @@ from utils import generate_file_path, parse_file_name
 
 def main():
     file_name, url = parse_file_name("Offline video/audio transcription using Whisper")
-    file_path_check = generate_file_path("output-text", f"{file_name}.txt")
-    
-    if Path(file_path_check).exists():
+
+    # The path where the transcribed text will be saved
+    transcript_file_path = f"{file_name}/transcription.txt"
+    result_folder_path = generate_file_path(
+        "output-results", transcript_file_path
+    )
+
+    if Path(result_folder_path).exists():
         print("The transcription already exists. Moving to the next step\n")
 
         return None
-    
+
     video_file_name = f"{file_name}.mp4"
 
     video_file_path = generate_file_path("video", video_file_name)
-        
 
-    model = "large-v3-turbo" 
+    model = "large-v3-turbo"
     print(f"Loading model: {model}")
 
     model = WhisperModel(
-        model,
-        device="cpu",
-        compute_type="int8",
-        cpu_threads=8,
-        num_workers=1
+        model, device="cpu", compute_type="int8", cpu_threads=8, num_workers=1
     )
 
     print(f"Transcribing: {video_file_name}")
 
     segments, info = model.transcribe(
-        str(video_file_path),
-        language="en",
-        beam_size=5,
-        vad_filter=True
+        str(video_file_path), language="en", beam_size=5, vad_filter=True
     )
 
     segments = list(segments)
@@ -43,21 +40,13 @@ def main():
     if not segments:
         print("No speed detected")
 
-    transcript = "\n".join(
-        f"{segment.text.strip()}"
-        for segment in segments
-    )
+    transcript = "\n".join(f"{segment.text.strip()}" for segment in segments)
 
-    output_path = generate_file_path("output-text", f"{file_name}.txt")
-
-    output_path.write_text(
-        transcript,
-        encoding="utf-8"
-    )
+    result_folder_path.write_text(transcript, encoding="utf-8")
 
     print(f"\nDetected Language: {info.language}")
     print(f"Language probability: {info.language_probability}")
-    print(f"Transcript saved to: {output_path}")
+    print(f"Transcript saved to: {result_folder_path}")
 
     # print("\n--- TRANSCRIPT ---\n")
     # print(transcript)

@@ -1,6 +1,8 @@
 from pathlib import Path
+from urllib.parse import urlparse
 import shutil
 import argparse
+import json
 
 
 def parse_file_name(description=""):
@@ -16,7 +18,7 @@ def parse_file_name(description=""):
 
 def generate_file_path(folder, file_name):
     script_dir = Path(__file__).resolve().parent
-    output_folder = script_dir / folder
+    output_folder = Path(script_dir / folder)
 
     output_folder.mkdir(parents=True, exist_ok=True)
 
@@ -77,3 +79,19 @@ def flatten_video_directory():
     print("\nDone! All files are now flattened into the main video folder.")
 
     print("\nFlattening complete!\n")
+
+
+def get_base_url(url):
+    parsed = urlparse(url)
+
+    return f"{parsed.scheme}://{parsed.netloc}"
+
+
+def write_json(file_path, data):
+    # if not Path(file_path).is_file():
+    #     raise FileNotFoundError(f"Required file not found: {file_path}")
+
+    with open(file_path, "w", encoding="utf-8") as file:
+        json.dump(data, file, ensure_ascii=False, indent=4)
+
+    

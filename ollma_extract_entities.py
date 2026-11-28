@@ -3,7 +3,11 @@ from pathlib import Path
 
 import ollama
 
-from utils import generate_file_path, parse_file_name
+from utils import (
+    generate_file_path, 
+    parse_file_name, 
+    write_json
+)
 
 # SYSTEM_PROMPT = """
 # You are a strict named-work extraction system.
@@ -159,21 +163,23 @@ def read_files(path):
 
 if __name__ == "__main__":
     file_name, url = parse_file_name()
-    file_name_with_extension = f"{file_name}.txt"
 
+    # The full path of the sub-folder inside
+    # the "output-results" to store everything related to the video
+    # Exmaple: output-results/book-recs/transcription.txt
+    transcript_file_path = f"{file_name}/transcription.txt"
+    result_folder_path = generate_file_path(
+            "output-results", transcript_file_path
+        )
 
-    text_file_path = generate_file_path("output-text", file_name_with_extension)
-    transcript = read_files(text_file_path)
+    transcript = read_files(result_folder_path)
 
     results = extract_recommendations(transcript)
 
     if results is not None:
-        output_dir = Path("output-results")
-        output_dir.mkdir(exist_ok=True)
+        result_json_path = f"{file_name}/result.json"
+        result_folder_path = generate_file_path("output-results", result_json_path)
 
-        output_path = output_dir / f"{file_name}.json"
-
-        with open(output_path, "w", encoding="utf-8") as file:
-            json.dump(results, file, ensure_ascii=False, indent=4)
+        write_json(result_folder_path, results)
 
     print(json.dumps(results, indent=4, ensure_ascii=False))
