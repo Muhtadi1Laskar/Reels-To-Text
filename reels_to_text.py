@@ -7,7 +7,7 @@ def main():
 
     try:
         print(f"--- Step 1/3: Downloading the video '{url}' ---")
-        result_bideo = subprocess.run(
+        result_video = subprocess.run(
             [sys.executable, "-u", "download_reels.py", target_name, url],
             check=True
         )
