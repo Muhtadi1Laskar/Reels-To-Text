@@ -3,17 +3,28 @@ from urllib.parse import urlparse
 import shutil
 import argparse
 import json
+import hashlib
 
 
 def parse_file_name(description=""):
     parser = argparse.ArgumentParser(description=description)
 
+    parser.add_argument("url", help="URL of the instagram reel")
     parser.add_argument("file_name", help="Name of the input text file")
+
+    args = parser.parse_args()
+
+    # return [args.file_name, args.url]
+    return [args.url, args.file_name]
+
+def parse_url(description=""):
+    parser = argparse.ArgumentParser(description=description)
+
     parser.add_argument("url", help="URL of the instagram reel")
 
     args = parser.parse_args()
 
-    return [args.file_name, args.url]
+    return args.url
 
 
 def generate_file_path(folder, file_name):
@@ -94,4 +105,7 @@ def write_json(file_path, data):
     with open(file_path, "w", encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False, indent=4)
 
-    
+
+def hash_data(data):
+    text = data.encode("utf-8")
+    return hashlib.sha256(text).hexdigest()
