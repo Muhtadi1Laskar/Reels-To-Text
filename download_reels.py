@@ -35,7 +35,8 @@ def download_reel(url, output_folder, file_name="sample"):
             "video_id": info.get("id"),
             "video_url": info.get("webpage_url") or url,
             "account_url": info.get("channel_url") or account_url,
-            "website_url": website_url
+            "website_url": website_url,
+            "account_id": info.get("channel_id")
         }
 
         ydl.download([url])
