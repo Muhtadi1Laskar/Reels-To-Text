@@ -1,9 +1,6 @@
 import yt_dlp
-from urllib.parse import urlparse
 from pathlib import Path
-import argparse
 import os
-import json
 
 from utils import (
     generate_file_path,
@@ -14,7 +11,6 @@ from utils import (
 )
 
 VIDEO_FOLDER_PATH = Path(__file__).resolve().parent
-
 
 
 def download_reel(url, output_folder, file_name="sample"):
