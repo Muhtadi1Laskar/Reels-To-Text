@@ -1,7 +1,9 @@
 from Database.db import get_connection
 
 
-def save_video(account_id, video_metadata, recommendations):
+def save_video(account_id, video_metadata, recommendations, external_metadata):
+
+    external_data = external_metadata.get("items", []) or []
 
     conn = get_connection()
 
@@ -14,13 +16,15 @@ def save_video(account_id, video_metadata, recommendations):
                     INSERT INTO videos (
                         account_id,
                         external_video_id,
-                        video_url
+                        video_url,
+                        video_title
                     )
-                    VALUES (%s, %s, %s)
+                    VALUES (%s, %s, %s, %s)
 
                     ON CONFLICT (account_id, external_video_id)
                     DO UPDATE SET
-                        video_url = EXCLUDED.video_url
+                        video_url = EXCLUDED.video_url,
+                        video_title = EXCLUDED.video_title
 
                     RETURNING video_id;
                 """,
@@ -28,6 +32,7 @@ def save_video(account_id, video_metadata, recommendations):
                         account_id,
                         video_metadata["video_id"],
                         video_metadata["video_url"],
+                        video_metadata["video_title"]
                     ),
                 )
 
@@ -43,6 +48,7 @@ def save_video(account_id, video_metadata, recommendations):
 
                 items = recommendations.get("items", [])
                 video_type = recommendations.get("video_type", None)
+                status = False
 
                 for item in items:
                     cur.execute("""
@@ -51,18 +57,54 @@ def save_video(account_id, video_metadata, recommendations):
                             title,
                             creator,
                             is_recommended,
-                            category
+                            category,
+                            status
                         )
-                        VALUES (%s, %s, %s, %s, %s);
+                        VALUES (%s, %s, %s, %s, %s, %s)
+
+                        RETURNING recommendation_id;
                     """,
                         (
                             video_id,
                             item["title"],
                             item.get("creator"),
                             item.get("recommendation", False),
-                            video_type
+                            video_type,
+                            status
                         ),
                     )
+
+                    recommendation_id = cur.fetchone()[0]
+
+                    for data in external_data:
+                        if data.get("title") == item.get("title"):
+                            lookup_data = data.get("lookup")
+                            candidates = lookup_data.get("candidates")
+
+                            cur.execute("""
+                                INSERT INTO external_metadata (
+                                    recommendation_id,
+                                    provider,
+                                    authors,
+                                    categories,
+                                    thumbnail,
+                                    info_url,
+                                    description,
+                                    published_date
+                                )
+                                VALUES(%s, %s, %s, %s, %s, %s, %s, %s)
+                            """, 
+                                (
+                                    recommendation_id,
+                                    lookup_data.get("provider"),
+                                    candidates.get("authors"),
+                                    candidates.get("categories"),
+                                    candidates.get("thumbnail"),
+                                    candidates.get("info_url"),
+                                    candidates.get("description"),
+                                    candidates.get("publishedDate")
+                                )
+                            )
 
                 return video_id
 

@@ -20,12 +20,14 @@ def intialize_database():
                 cur.execute(""" 
                     CREATE TABLE IF NOT EXISTS videos (
                         video_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        video_title TEXT,
                         account_id UUID NOT NULL
                             REFERENCES accounts(account_id)
                             ON DELETE CASCADE,
                         external_video_id VARCHAR(255) NOT NULL,
                         video_url TEXT NOT NULL,
                         created_at TIMESTAMPTZ DEFAULT NOW(),
+                        video_category VARCHAR(50),
 
                         UNIQUE(account_id, external_video_id)
                     );
@@ -40,8 +42,27 @@ def intialize_database():
                         title TEXT NOT NULL,
                         creator TEXT,
                         is_recommended BOOLEAN NOT NULL DEFAULT FALSE,
-                        category VARCHAR(50)
+                        category VARCHAR(50),
+                        status BOOL
                     );
+                """)
+
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS external_metadata (
+                        metadata_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        recommendation_id UUID NOT NULL
+                            REFERENCES recommendations(recommendation_id)
+                            ON DELETE CASCADE,
+                        provider VARCHAR(50),
+                        authors TEXT[],
+                        categories TEXT[],
+                        thumbnail TEXT,
+                        info_url TEXT,
+                        description TEXT,
+                        published_date VARCHAR(20),
+
+                        UNIQUE(recommendation_id, provider)
+                    )
                 """)
             print("Database initialized successfully")
     finally:

@@ -4,6 +4,7 @@ import shutil
 import argparse
 import json
 import hashlib
+import re
 
 
 def parse_file_name(description=""):
@@ -115,3 +116,17 @@ def read_json(file_path):
 def hash_data(data):
     text = data.encode("utf-8")
     return hashlib.sha256(text).hexdigest()
+
+
+def clean_and_select_title(text):
+    text = text.strip()
+
+    if not text:
+        return ""
+
+    match = re.match(r"^.*?[.!?](?=\s|$)", text, re.DOTALL)
+    first_sentence = match.group(0) if match else text
+
+    cleaned_sentence = re.sub(r"\s*#\w+", "", first_sentence)
+
+    return re.sub(r"\s+", " ", cleaned_sentence).strip()

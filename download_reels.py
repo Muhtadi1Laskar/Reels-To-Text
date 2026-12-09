@@ -1,16 +1,23 @@
 import yt_dlp
 from pathlib import Path
 import os
+import json
 
 from utils import (
     generate_file_path,
     parse_file_name,
     flatten_video_directory,
     get_base_url,
-    write_json
+    write_json,
+    clean_and_select_title
 )
 
 VIDEO_FOLDER_PATH = Path(__file__).resolve().parent
+
+VIDEO_TITLE_KEY = {
+    "https://www.instagram.com": "description",
+    "https://youtube.com": "title"
+}
 
 
 def download_reel(url, output_folder, file_name="sample"):
@@ -26,8 +33,20 @@ def download_reel(url, output_folder, file_name="sample"):
         website_url = get_base_url(url)
         account_url = f"{get_base_url(url)}/{info.get("channel")}"
 
+        print(website_url)
+
+        video_title_key = VIDEO_TITLE_KEY[website_url] or None
+
+        print(video_title_key)
+
+        video_title = clean_and_select_title(info.get(video_title_key))
+
+        print(video_title)
+
+
         creator_data = {
             "account_name": info.get("channel"),
+            "video_title": video_title,
             "video_id": info.get("id"),
             "video_url": info.get("webpage_url") or url,
             "account_url": info.get("channel_url") or account_url,
