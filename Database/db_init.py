@@ -61,9 +61,20 @@ def intialize_database():
                         info_url TEXT,
                         description TEXT,
                         published_date VARCHAR(20),
-                        page_count INT
+                        page_count INT,
 
                         UNIQUE(recommendation_id, provider)
+                    )
+                """)
+
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS processing_jobs (
+                        job_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        reel_url TEXT NOT NULL,
+                        status VARCHAR(30) NOT NULL DEFAULT 'pending',
+                        error_message TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        completed_at TIMESTAMPTZ 
                     )
                 """)
             print("Database initialized successfully")
