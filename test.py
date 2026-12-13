@@ -153,16 +153,6 @@ if __name__ == "__main__":
 
     result = asyncio.run(main(titles, content_type))
 
-    # for item in result:
-    #         print("Title: ", item.get("title"))
-    #         print("Authors: ", ' '.join(item.get("authors")))
-    #         print("Published Date: ", item.get("publishedDate"))
-    #         print("Thumbnail: ", item.get("thumbnail"))
-    #         print("Category: ", item.get("categories"))
-    #         # print("ISBN: ", item.get("isbn"))
-    #         print(item.get("title"), item.get("lookup"))
-    #         print("\n")
-
     if result is not None:
          result_json_path = f"{file_name}/external_meta_data.json"
          result_folder_path = generate_file_path("output-results", result_json_path)
