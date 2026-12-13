@@ -56,4 +56,4 @@ jobs:
           GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
           HF_HUB_DISABLE_TELEMETRY: "1"
         run: |
-          python reels-to-text.py "${{ inputs.reel_url }}"
+          python reels_to_text.py "${{ inputs.reel_url }}"
