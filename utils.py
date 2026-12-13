@@ -5,6 +5,8 @@ import argparse
 import json
 import hashlib
 import re
+import html
+from bs4 import BeautifulSoup
 
 
 def parse_file_name(description=""):
@@ -130,3 +132,57 @@ def clean_and_select_title(text):
     cleaned_sentence = re.sub(r"\s*#\w+", "", first_sentence)
 
     return re.sub(r"\s+", " ", cleaned_sentence).strip()
+
+def normalize_title(text: str) -> str:
+    if not text:
+        return text
+    """
+    Removes everything except English alphabets (a-z, A-Z) and spaces,
+    collapses multiple spaces, and converts the entire string to lowercase.
+    
+    :param text: The input string.
+    :return: The cleaned, lowercase string.
+    """
+    # 1. Remove anything that isn't a letter (a-z, A-Z) or whitespace
+    cleaned = re.sub(r'[^a-zA-Z\s]', '', text)
+    
+    # 2. Collapse multiple spaces, trim leading/trailing whitespace, and convert to lowercase
+    return re.sub(r'\s+', ' ', cleaned).strip().lower()
+
+
+
+def clean_rich_text(raw_text: str) -> str:
+    """
+    Cleans HTML-wrapped text containing literal Unicode escape sequences
+    (e.g., \\u2014, \\u2019) and HTML entities while preserving punctuation
+    and paragraph separation.
+
+    :param raw_text: The messy input string.
+    :return: Clean, human-readable text.
+    """
+    if not raw_text:
+        return ""
+
+    # 1. Remove stray trailing quotes if the string came from a raw JSON/CSV dump
+    text = raw_text.strip().strip('"')
+
+    # 2. Decode literal Unicode escape sequences (e.g., '\u2014' -> '—', '\u2019' -> '’')
+    # We use a regex callback so valid UTF-8 characters (like Bangla or emojis) aren't corrupted
+    text = re.sub(
+        r'\\u([0-9a-fA-F]{4})',
+        lambda match: chr(int(match.group(1), 16)),
+        text
+    )
+
+    # 3. Unescape any HTML entities (e.g., '&amp;' -> '&', '&quot;' -> '"')
+    text = html.unescape(text)
+
+    # 4. Use BeautifulSoup to cleanly strip HTML tags (<p>, <em>, etc.)
+    # separator=" " ensures closing tags like </p><p> don't mash words together
+    soup = BeautifulSoup(text, "html.parser")
+    clean_text = soup.get_text(separator=" ")
+
+    # 5. Normalize whitespace (collapse multiple spaces into one and trim edges)
+    clean_text = re.sub(r'\s+', ' ', clean_text).strip()
+
+    return clean_text

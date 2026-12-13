@@ -32,17 +32,13 @@ def download_reel(url, output_folder, file_name="sample"):
 
         website_url = get_base_url(url)
         account_url = f"{get_base_url(url)}/{info.get("channel")}"
-
-        print(website_url)
+        
 
         video_title_key = VIDEO_TITLE_KEY[website_url] or None
 
-        print(video_title_key)
-
         video_title = clean_and_select_title(info.get(video_title_key))
 
-        print(video_title)
-
+        print("Thumbnail: ", info.get("thumbnail"))
 
         creator_data = {
             "account_name": info.get("channel"),
@@ -50,6 +46,7 @@ def download_reel(url, output_folder, file_name="sample"):
             "video_id": info.get("id"),
             "video_url": info.get("webpage_url") or url,
             "account_url": info.get("channel_url") or account_url,
+            "thumbnail_url": info.get("thumbnail"),
             "website_url": website_url,
             "account_id": info.get("channel_id")
         }

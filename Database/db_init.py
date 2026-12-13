@@ -26,6 +26,7 @@ def intialize_database():
                             ON DELETE CASCADE,
                         external_video_id VARCHAR(255) NOT NULL,
                         video_url TEXT NOT NULL,
+                        thumbnail_url TEXT,
                         created_at TIMESTAMPTZ DEFAULT NOW(),
                         video_category VARCHAR(50),
 
@@ -60,6 +61,7 @@ def intialize_database():
                         info_url TEXT,
                         description TEXT,
                         published_date VARCHAR(20),
+                        page_count INT
 
                         UNIQUE(recommendation_id, provider)
                     )

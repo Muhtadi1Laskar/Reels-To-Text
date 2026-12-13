@@ -4,7 +4,17 @@ import httpx
 import itertools
 import os
 from dotenv import load_dotenv
-from utils import parse_file_name, generate_file_path, read_json, write_json
+from urllib.parse import urlparse
+
+from utils import (
+    parse_file_name, 
+    generate_file_path, 
+    read_json, 
+    write_json
+)
+from Metadata_extraction.get_movies import fetch_movie_info
+from Metadata_extraction.get_comics import fetch_comics_info
+
 
 load_dotenv()
 
@@ -64,18 +74,6 @@ async def fetch_book_info(client, title, semaphore):
 
     for item in data.get("items", []):
         info = item.get("volumeInfo", {})
-        # candidates.append(
-        #     {
-        #         "title": info.get("title"),
-        #         "authors": info.get("authors", ["Unknown"]),
-        #         "publishedDate": info.get("publishedDate"),
-        #         "categories": info.get("categories"),
-        #         # "isbn": info.get("industryIdentifiers"),
-        #         "thumbnail": info.get("imageLinks", {}).get("thumbnail"),
-        #         "info_url": info.get("infoLink"),
-        #         "description": info.get("description")
-        #     }
-        # )
         candidates = {
             "title": info.get("title"),
             "authors": info.get("authors", ["Unknown"]),
@@ -84,7 +82,8 @@ async def fetch_book_info(client, title, semaphore):
             # "isbn": info.get("industryIdentifiers"),
             "thumbnail": info.get("imageLinks", {}).get("thumbnail"),
             "info_url": info.get("infoLink"),
-            "description": info.get("description")
+            "description": info.get("description"),
+            "page_count": info.get("page_count", None)
         }
 
     if not candidates:
@@ -113,7 +112,9 @@ async def fetch_book_info(client, title, semaphore):
 
 async def main(titles, content_type):
     content_fetch_funtions = {
-         "book": fetch_book_info
+         "book": fetch_book_info,
+         "movie": fetch_movie_info,
+         "comic": fetch_comics_info
     }
     function_type = content_fetch_funtions.get(content_type)
 

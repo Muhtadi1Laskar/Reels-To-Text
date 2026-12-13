@@ -17,14 +17,18 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
                         account_id,
                         external_video_id,
                         video_url,
-                        video_title
+                        video_title,
+                        thumbnail_url,
+                        video_category
                     )
-                    VALUES (%s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s)
 
                     ON CONFLICT (account_id, external_video_id)
                     DO UPDATE SET
                         video_url = EXCLUDED.video_url,
-                        video_title = EXCLUDED.video_title
+                        video_title = EXCLUDED.video_title,
+                        thumbnail_url = EXCLUDED.thumbnail_url,
+                        video_category = EXCLUDED.video_category
 
                     RETURNING video_id;
                 """,
@@ -32,7 +36,9 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
                         account_id,
                         video_metadata["video_id"],
                         video_metadata["video_url"],
-                        video_metadata["video_title"]
+                        video_metadata["video_title"],
+                        video_metadata["thumbnail_url"],
+                        recommendations["video_type"]
                     ),
                 )
 
@@ -90,9 +96,10 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
                                     thumbnail,
                                     info_url,
                                     description,
-                                    published_date
+                                    published_date,
+                                    page_count
                                 )
-                                VALUES(%s, %s, %s, %s, %s, %s, %s, %s)
+                                VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s)
                             """, 
                                 (
                                     recommendation_id,
@@ -102,7 +109,8 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
                                     candidates.get("thumbnail"),
                                     candidates.get("info_url"),
                                     candidates.get("description"),
-                                    candidates.get("publishedDate")
+                                    candidates.get("publishedDate"),
+                                    candidates.get("page_count")
                                 )
                             )
 
