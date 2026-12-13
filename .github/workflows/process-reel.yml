@@ -5,7 +5,7 @@ on:
     inputs:
       job_id:
         description: "Processing job ID"
-        required: true
+        required: false
         type: string
       reel_url:
         description: "Instagram Reel URL"
