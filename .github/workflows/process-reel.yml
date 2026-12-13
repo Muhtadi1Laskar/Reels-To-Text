@@ -53,7 +53,8 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-          GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
+          GOOGLE_BOOKS_API: ${{ secrets.GOOGLE_BOOKS_API }}
+          COMIC_VINE_API_KEY: ${{ secrets.COMIC_VINE_API_KEY }}
           HF_HUB_DISABLE_TELEMETRY: "1"
         run: |
           python reels_to_text.py "${{ inputs.reel_url }}"
