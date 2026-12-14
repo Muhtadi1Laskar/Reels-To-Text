@@ -69,9 +69,10 @@ def intialize_database():
 
                 cur.execute("""
                     CREATE TABLE IF NOT EXISTS processing_jobs (
-                        job_id TEXT Primary KEY,
+                        job_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         reel_url TEXT NOT NULL,
                         status VARCHAR(30) NOT NULL DEFAULT 'pending',
+                        github_run_id BIGINT,
                         error_message TEXT,
                         created_at TIMESTAMPTZ DEFAULT NOW(),
                         completed_at TIMESTAMPTZ 

@@ -1,4 +1,4 @@
-from utils import parse_url, hash_data, parse_job_id
+from utils import parse_url, hash_data
 import subprocess
 import sys
 import uuid
