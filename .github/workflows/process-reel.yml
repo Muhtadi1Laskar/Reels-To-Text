@@ -1,5 +1,5 @@
 
-name: Process Process Video
+name: Process Video
 
 on:
   workflow_dispatch:
