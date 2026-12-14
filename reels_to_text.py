@@ -1,16 +1,14 @@
-from utils import parse_url, hash_data
+from utils import parse_url, hash_data, parse_job_id
 import subprocess
 import sys
 import uuid
 
 def main():
-    # target_name, url = parse_file_name(description="Pipeline to transcribe reels and extract entities.")
     url = parse_url(description="Pipeline to transcribe reels and extract entities.")
 
     full_hash = hash_data(url)
     short_hash = full_hash[:12]
 
-    
     target_name = f"reel_{short_hash}"
 
     try:

@@ -1,3 +1,4 @@
+
 name: Process Instagram Reel
 
 on:
@@ -5,7 +6,7 @@ on:
     inputs:
       job_id:
         description: "Processing job ID"
-        required: false
+        required: true
         type: string
       reel_url:
         description: "Instagram Reel URL"
@@ -41,20 +42,24 @@ jobs:
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
           ollama serve >/tmp/ollama.log 2>&1 &
+
           for i in $(seq 1 30); do
             if ollama list >/dev/null 2>&1; then
               break
             fi
             sleep 1
           done
+
           ollama pull qwen2.5:1.5b
 
       - name: Run processing pipeline
         env:
+          REEL_URL: ${{ inputs.reel_url }}
+          JOB_ID: ${{ inputs.job_id }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           GOOGLE_BOOKS_API: ${{ secrets.GOOGLE_BOOKS_API }}
           COMIC_VINE_API_KEY: ${{ secrets.COMIC_VINE_API_KEY }}
           HF_HUB_DISABLE_TELEMETRY: "1"
         run: |
-          python reels_to_text.py "${{ inputs.reel_url }}"
+          python reels_to_text.py "$REEL_URL"

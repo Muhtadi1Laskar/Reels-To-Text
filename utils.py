@@ -29,7 +29,6 @@ def parse_url(description=""):
 
     return args.url
 
-
 def generate_file_path(folder, file_name):
     script_dir = Path(__file__).resolve().parent
     output_folder = Path(script_dir / folder)
