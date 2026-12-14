@@ -1,5 +1,5 @@
 
-name: Process Instagram Reel
+name: Process Process Video
 
 on:
   workflow_dispatch:
@@ -31,6 +31,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
+      
+      - name: Install Deno
+        run: |
+          curl -fsSL https://deno.land/install.sh | sh
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+          deno --version
 
       - name: Install Python dependencies (CPU PyTorch)
         run: |
