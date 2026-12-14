@@ -14,6 +14,8 @@ from utils import (
 )
 from Metadata_extraction.get_movies import fetch_movie_info
 from Metadata_extraction.get_comics import fetch_comics_info
+from Metadata_extraction.get_anime import fetch_anime_info
+from Metadata_extraction.get_manga import fetch_manga_info
 
 
 load_dotenv()
@@ -114,7 +116,10 @@ async def main(titles, content_type):
     content_fetch_funtions = {
          "book": fetch_book_info,
          "movie": fetch_movie_info,
-         "comic": fetch_comics_info
+         "comic": fetch_comics_info,
+         "anime": fetch_anime_info,
+         "manga": fetch_manga_info,
+
     }
     function_type = content_fetch_funtions.get(content_type)
 
