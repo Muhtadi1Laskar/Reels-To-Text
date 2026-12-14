@@ -13,7 +13,6 @@ ANILIST_URL = "https://graphql.anilist.co"
 
 async def fetch_anime_info(client, title, semaphore):
     title = title.get("title")
-    media_type = title.get("")
 
     QUERY = """
         query ($search: String) {
