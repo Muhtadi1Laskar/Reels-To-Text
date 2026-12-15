@@ -15,8 +15,14 @@ from utils import (
 VIDEO_FOLDER_PATH = Path(__file__).resolve().parent
 
 VIDEO_TITLE_KEY = {
-    "https://www.instagram.com": "description",
-    "https://youtube.com": "title"
+    "https://www.instagram.com": {
+        "description_key": "description",
+        "embedding_base_url": "https://www.instagram.com/reel"
+    },
+    "https://youtube.com": {
+        "description_key": "title",
+        "embedding_base_url": "https://www.youtube.com/embed"
+    }
 }
 
 
@@ -32,9 +38,13 @@ def download_reel(url, output_folder, file_name="sample"):
 
         website_url = get_base_url(url)
         account_url = f"{get_base_url(url)}/{info.get("channel")}"
+        video_id = info.get("id")
         
 
-        video_title_key = VIDEO_TITLE_KEY[website_url] or None
+        video_title_key = VIDEO_TITLE_KEY.get(website_url, {}).get("description_key") or None
+        embedding_url_key = VIDEO_TITLE_KEY.get(website_url, {}).get("embedding_base_url") or None
+
+        embedded_url = f"{embedding_url_key}/{video_id}/"
 
         video_title = clean_and_select_title(info.get(video_title_key))
 
@@ -43,12 +53,13 @@ def download_reel(url, output_folder, file_name="sample"):
         creator_data = {
             "account_name": info.get("channel"),
             "video_title": video_title,
-            "video_id": info.get("id"),
+            "video_id": video_id,
             "video_url": info.get("webpage_url") or url,
             "account_url": info.get("channel_url") or account_url,
             "thumbnail_url": info.get("thumbnail"),
             "website_url": website_url,
-            "account_id": info.get("channel_id")
+            "account_id": info.get("channel_id"),
+            "embedded_url": embedded_url
         }
 
         ydl.download([url])

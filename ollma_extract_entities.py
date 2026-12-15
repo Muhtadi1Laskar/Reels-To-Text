@@ -28,103 +28,6 @@ Return an empty array only if no identifiable works are mentioned.
 """
 
 
-# SYSTEM_PROMPT = """
-# You are an information extraction system.
-
-# Your task is to extract the actual titles of books, comics, manga,
-# anime, movies, and TV shows explicitly mentioned in a transcript.
-
-# STRICT TITLE EXTRACTION RULES:
-
-# 1. Extract only the actual name of the work.
-# 2. NEVER include the author's, writer's, illustrator's,
-#    artist's, director's, or creator's name in the title.
-# 3. Remove creator attribution even when multiple creators are mentioned.
-# 4. Words such as "by", "written by", "created by", "illustrated by",
-#    and "directed by" introduce creator information, not part of the title.
-# 5. Do not include introductory sentences, descriptions, list headings,
-#    opinions, or recommendation statements.
-# 6. Do not include conversational connecting words such as "and"
-#    when they are not part of the actual title.
-# 7. Do not invent or guess titles.
-# 8. Extract titles even if the speaker is merely mentioning them
-#    rather than recommending them.
-# 9. Preserve the actual spelling and wording of each title.
-
-# EXAMPLES:
-
-# Input:
-# "Dune by Frank Herbert"
-
-# Output:
-# {"items": ["Dune"]}
-
-# Input:
-# "I, Robot by Isaac Asimov"
-
-# Output:
-# {"items": ["I, Robot"]}
-
-# Input:
-# "Do a Powerbomb by Daniel Warren Johnson and Mike Spicer."
-
-# Output:
-# {"items": ["Do a Powerbomb"]}
-
-# Input:
-# "Beta Ray Bill by Daniel Warren Johnson and Mike Spicer."
-
-# Output:
-# {"items": ["Beta Ray Bill"]}
-
-# Input:
-# "Eight Billion Genies by Charles Soule and Ryan Brown."
-
-# Output:
-# {"items": ["Eight Billion Genies"]}
-
-# Input:
-# "Geiger by Geoff Johns and Gary Frank."
-
-# Output:
-# {"items": ["Geiger"]}
-
-# Input:
-# "Absolute Wonder Woman by Kelly Thompson and Hayden Sherman."
-
-# Output:
-# {"items": ["Absolute Wonder Woman"]}
-
-# Input:
-# "Something is Killing the Children by James Tynion and Werther Dell'Edera."
-
-# Output:
-# {"items": ["Something is Killing the Children"]}
-
-# Input:
-# "And Huck by Mark Millar and Rafael Albuquerque."
-
-# Output:
-# {"items": ["Huck"]}
-
-# Input:
-# "Here are ten comic books I'd recommend for new readers."
-
-# Output:
-# {"items": []}
-
-# IMPORTANT:
-# The output must contain ONLY actual work titles.
-# Never append creator names to a title.
-
-# Return JSON in exactly this format:
-# {"items": ["Title 1", "Title 2"]}
-
-# Return an empty array if no identifiable work titles are mentioned.
-# """
-
-
-
 FORMAT_SCHEMA = {
     "type": "object",
     "properties": {
@@ -235,7 +138,6 @@ Choose exactly ONE category:
 - anime
 - movie
 - tv_show
-- mixed
 - unknown
 
 Definitions:
@@ -273,7 +175,6 @@ VIDEO_TYPE_SCHEMA = {
                 "anime",
                 "movie",
                 "tv_show",
-                "mixed",
                 "unknown"
             ]
         }

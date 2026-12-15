@@ -19,16 +19,18 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
                         video_url,
                         video_title,
                         thumbnail_url,
-                        video_category
+                        video_category,
+                        embedded_url
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
 
                     ON CONFLICT (account_id, external_video_id)
                     DO UPDATE SET
                         video_url = EXCLUDED.video_url,
                         video_title = EXCLUDED.video_title,
                         thumbnail_url = EXCLUDED.thumbnail_url,
-                        video_category = EXCLUDED.video_category
+                        video_category = EXCLUDED.video_category,
+                        embedded_url = EXCLUDED.embedded_url
 
                     RETURNING video_id;
                 """,
@@ -38,7 +40,8 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
                         video_metadata["video_url"],
                         video_metadata["video_title"],
                         video_metadata["thumbnail_url"],
-                        recommendations["video_type"]
+                        recommendations["video_type"],
+                        video_metadata["embedded_url"]
                     ),
                 )
 
