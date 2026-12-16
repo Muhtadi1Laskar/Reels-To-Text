@@ -66,6 +66,7 @@ jobs:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           GOOGLE_BOOKS_API: ${{ secrets.GOOGLE_BOOKS_API }}
           COMIC_VINE_API_KEY: ${{ secrets.COMIC_VINE_API_KEY }}
+          HARDCOVER_BOOK_TOKEN: ${{ secrets.HARDCOVER_BOOK_TOKEN }}
           HF_HUB_DISABLE_TELEMETRY: "1"
         run: |
           python reels_to_text.py "$REEL_URL"

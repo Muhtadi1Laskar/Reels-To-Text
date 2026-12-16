@@ -56,7 +56,7 @@ def fetch_thumbnail_images(name):
                 "Accept": "application/json",
                 "Authorization": f"Bearer {HARDCOVER_BOOK_TOKEN}"
             },
-            timeout=5
+            timeout=10
         )
         response.raise_for_status()
 
