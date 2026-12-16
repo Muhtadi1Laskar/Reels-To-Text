@@ -26,12 +26,66 @@ GOOGLE_BOOKS_URL = (
     "https://www.googleapis.com/books/v1/volumes"
 )
 
+HARDCOVER_BOOK_TOKEN = os.getenv("HARDCOVER_BOOK_TOKEN")
+
+
+def fetch_thumbnail_images(name):
+    QUERY = """
+        query ExactBookTitle($title: String!) {
+            books(
+                where: { title: { _eq: $title } }
+                order_by: { users_count: desc }
+                limit: 1
+            ) {
+                image { url }
+            }
+        }
+    """
+
+    variables = { "title": name }
+
+    try:
+        response = requests.post(
+            "https://api.hardcover.app/v1/graphql",
+            json={
+                "query": QUERY,
+                "variables": variables,
+            },
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "Authorization": f"Bearer {HARDCOVER_BOOK_TOKEN}"
+            },
+            timeout=5
+        )
+        response.raise_for_status()
+
+        data = response.json()
+
+        if "errors" in data: 
+            print(f"GraphQL error for '{name}': {data['errors']}")
+            return []
+        
+        return (data.get("data") or {}).get("books") or []
+    
+    except requests.exceptions.HTTPError as http_err:
+        print(f"HTTP error occurred: {http_err} - Status Code: {response.status_code}")
+        return []
+    except requests.exceptions.Timeout:
+        print("Request timed out after 10 seconds.")
+        return []
+    except requests.exceptions.RequestException as err:
+        print(f"Network or connection error: {err}")
+        return []
 
 async def fetch_book_info(client, title, semaphore):
     title = title.get("title")
 
+    thumbnail_list = fetch_thumbnail_images(title)
+
+
     params = {
-        "q": f'intitle:"{title}"',
+        "q": f"intitle:'{title}'",
         "key":GOOGLE_BOOKS_API_KEY,
         "maxResults": 1,
     }
@@ -76,13 +130,14 @@ async def fetch_book_info(client, title, semaphore):
 
     for item in data.get("items", []):
         info = item.get("volumeInfo", {})
+        thumbnail = thumbnail_list[0].get("image", {}).get("url") if len(thumbnail_list) > 0 else info.get("imageLinks", {}).get("thumbnail")
         candidates = {
             "title": info.get("title"),
             "authors": info.get("authors", ["Unknown"]),
             "publishedDate": info.get("publishedDate"),
             "categories": info.get("categories"),
             # "isbn": info.get("industryIdentifiers"),
-            "thumbnail": info.get("imageLinks", {}).get("thumbnail"),
+            "thumbnail": thumbnail,
             "info_url": info.get("infoLink"),
             "description": info.get("description"),
             "page_count": info.get("page_count", None)
