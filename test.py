@@ -83,6 +83,11 @@ async def fetch_book_info(client, title, semaphore):
 
     thumbnail_list = fetch_thumbnail_images(title)
 
+    print("FUCKING LIST: ", thumbnail_list)
+
+    if thumbnail_list is None:
+        thumbnail_list = []
+
 
     params = {
         "q": f"intitle:'{title}'",
@@ -127,10 +132,16 @@ async def fetch_book_info(client, title, semaphore):
             }
              
     candidates = []
+    thumbnail = ""
 
     for item in data.get("items", []):
         info = item.get("volumeInfo", {})
-        thumbnail = thumbnail_list[0].get("image", {}).get("url") if len(thumbnail_list) > 0 else info.get("imageLinks", {}).get("thumbnail")
+        
+        if len(thumbnail_list) > 0:
+            thumbnail_part = thumbnail_list[0].get("image") or None
+            if thumbnail_part:
+                thumbnail = thumbnail_part.get("url") if len(thumbnail_list) > 0 else info.get("imageLinks", {}).get("thumbnail")
+        
         candidates = {
             "title": info.get("title"),
             "authors": info.get("authors", ["Unknown"]),
