@@ -25,7 +25,7 @@ VIDEO_TITLE_KEY = {
     },
     "https://www.facebook.com": {
         "description_key": "title",
-        "embedding_base_url": "https://www.facebook.com/reel/"
+        "embedding_base_url": "https://www.facebook.com/reel"
     }
 }
 
