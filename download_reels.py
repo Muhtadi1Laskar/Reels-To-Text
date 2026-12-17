@@ -55,7 +55,7 @@ def download_reel(url, output_folder, file_name="sample"):
         print("Thumbnail: ", info.get("thumbnail"))
 
         creator_data = {
-            "account_name": info.get("channel"),
+            "account_name": info.get("channel") or info.get("uploader"),
             "video_title": video_title,
             "video_id": video_id,
             "video_url": info.get("webpage_url") or url,
