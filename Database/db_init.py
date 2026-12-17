@@ -30,6 +30,7 @@ def intialize_database():
                         created_at TIMESTAMPTZ DEFAULT NOW(),
                         video_category VARCHAR(50),
                         embedded_url TEXT, 
+                        key_takeaway TEXT
 
                         UNIQUE(account_id, external_video_id)
                     );

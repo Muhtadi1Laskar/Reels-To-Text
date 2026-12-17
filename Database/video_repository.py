@@ -4,6 +4,7 @@ from Database.db import get_connection
 def save_video(account_id, video_metadata, recommendations, external_metadata):
 
     external_data = external_metadata.get("items", []) or []
+    key_takeaway = recommendations.get("key_takeway") or ""
 
     conn = get_connection()
 
@@ -20,9 +21,10 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
                         video_title,
                         thumbnail_url,
                         video_category,
-                        embedded_url
+                        embedded_url,
+                        key_takeaway
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
 
                     ON CONFLICT (account_id, external_video_id)
                     DO UPDATE SET
@@ -30,7 +32,8 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
                         video_title = EXCLUDED.video_title,
                         thumbnail_url = EXCLUDED.thumbnail_url,
                         video_category = EXCLUDED.video_category,
-                        embedded_url = EXCLUDED.embedded_url
+                        embedded_url = EXCLUDED.embedded_url,
+                        key_takeaway = EXCLUDED.key_takeaway
 
                     RETURNING video_id;
                 """,
@@ -41,7 +44,8 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
                         video_metadata["video_title"],
                         video_metadata["thumbnail_url"],
                         recommendations["video_type"],
-                        video_metadata["embedded_url"]
+                        video_metadata["embedded_url"], 
+                        recommendations["key_takeaway"]
                     ),
                 )
 

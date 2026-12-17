@@ -20,6 +20,20 @@ For each work:
 - Do not invent titles.
 - Do not extract plot descriptions or ordinary sentences.
 - Do not exclude a title simply because it is mentioned rather than recommended.
+- Do not split a single work's title into multiple titles.
+- Titles may contain words such as "and", "&", "of", or "the".
+- Treat the complete phrase as one title when it refers to a single identifiable work or series.
+- Distinguish between a title containing a conjunction and multiple works listed together.
+- Return the creator's name separately if explicitly mentioned in the text.
+- The creator may be an author, writer, director, mangaka, or other relevant creator.
+- Never include the creator's name in the title.
+- If the creator is not explicitly mentioned, return null.
+- Do not guess or use external knowledge to identify creators.
+
+Examples:
+- "Monk and Robot" → "Monk & Robot"
+- "Beauty and the Beast" → "Beauty and the Beast"
+- "Dune and Foundation" → "Dune", "Foundation"
 
 Return JSON in this format:
 {"items": ["Title 1", "Title 2"]}
@@ -30,13 +44,8 @@ Return an empty array only if no identifiable works are mentioned.
 
 FORMAT_SCHEMA = {
     "type": "object",
-    "properties": {
-        "items": {
-            "type": "array",
-            "items": {"type": "string"}
-        }
-    },
-    "required": ["items"]
+    "properties": {"items": {"type": "array", "items": {"type": "string"}}},
+    "required": ["items"],
 }
 
 def clean_title(title):
@@ -44,12 +53,7 @@ def clean_title(title):
 
     # Remove creator attribution.
     # Example: "Dune by Frank Herbert" -> "Dune"
-    title = re.split(
-        r"\s+by\s+",
-        title,
-        maxsplit=1,
-        flags=re.IGNORECASE
-    )[0]
+    title = re.split(r"\s+by\s+", title, maxsplit=1, flags=re.IGNORECASE)[0]
 
     # Remove surrounding quotation marks and trailing punctuation.
     title = title.strip().strip("\"'“”‘’")
@@ -114,12 +118,7 @@ def extract_recommendations(transcript):
     titles = [title for title in titles if title]
 
     return [
-        {
-            "title": title,
-            "creator": None,
-            "recommendation": False
-        }
-        for title in titles
+        {"title": title, "creator": None, "recommendation": False} for title in titles
     ]
 
 
@@ -168,18 +167,10 @@ VIDEO_TYPE_SCHEMA = {
     "properties": {
         "video_type": {
             "type": "string",
-            "enum": [
-                "book",
-                "comic",
-                "manga",
-                "anime",
-                "movie",
-                "tv_show",
-                "unknown"
-            ]
+            "enum": ["book", "comic", "manga", "anime", "movie", "tv_show", "unknown"],
         }
     },
-    "required": ["video_type"]
+    "required": ["video_type"],
 }
 
 
@@ -188,21 +179,11 @@ def classify_video(transcript):
     response = ollama.chat(
         model="qwen2.5:1.5b",
         messages=[
-            {
-                "role": "system",
-                "content": VIDEO_CLASSIFICATION_PROMPT
-            },
-            {
-                "role": "user",
-                "content": transcript
-            }
+            {"role": "system", "content": VIDEO_CLASSIFICATION_PROMPT},
+            {"role": "user", "content": transcript},
         ],
         format=VIDEO_TYPE_SCHEMA,
-        options={
-            "temperature": 0,
-            "num_ctx": 4096,
-            "num_predict": 64
-        }
+        options={"temperature": 0, "num_ctx": 4096, "num_predict": 64},
     )
 
     content = response.message.content
@@ -221,9 +202,86 @@ def classify_video(transcript):
         return "unknown"
 
 
+KEY_TAKEAWAY_PROMPT = """
+You are a concise content summarization assistant.
+
+Your task is to summarize a social media video containing recommendations.
+
+You will receive:
+1. A video transcript.
+2. A list of works extracted from the video.
+
+Instructions:
+- Summarize the main subject or theme of the video.
+- Identify a common characteristic or connection between the recommendations when clearly supported by the transcript.
+- Focus on what makes the recommendations interesting as a collection.
+- Use simple, natural language.
+- Write no more than 2-3 short sentences.
+- Do not describe every recommendation individually.
+- Do not invent themes, connections, or information.
+- Do not make assumptions based only on the titles.
+- If the transcript does not provide enough information to identify a common theme, simply describe what the video recommends.
+- Do not include introductory phrases such as "This video is about".
+- Return an empty string if the available information is insufficient to generate a meaningful takeaway.
+- Only mention works included in the EXTRACTED WORKS list.
+- Do not introduce additional titles, authors, or series.
+- Do not correct, expand, or replace extracted titles.
+- If the transcript mentions works missing from the extracted list, ignore them.
+- The extracted works list is the authoritative source for identifying titles.
+
+Return only the requested JSON object.
+"""
+
+KEY_TAKEAWAY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "key_takeaway": {
+            "type": "string",
+        }
+    },
+    "required": ["key_takeaway"],
+    "additionalProperties": False,
+}
+
+
+def get_key_takeaways(transcript, items):
+    user_prompt = f"""
+VIDEO TRANSCRIPT:
+{transcript or "Not available."}
+
+EXTRACTED WORKS:
+{json.dumps(items, ensure_ascii=False)}
+"""
+
+    response = ollama.chat(
+        model="qwen2.5:1.5b",
+        messages=[
+            {"role": "system", "content": KEY_TAKEAWAY_PROMPT},
+            {"role": "user", "content": user_prompt},
+        ],
+        format=KEY_TAKEAWAY_SCHEMA,
+        options={
+            "temperature": 0,
+            "num_ctx": 4096,
+            "num_predict": 150,
+            "repeat_penalty": 1.2,
+            "repeat_last_n": 128,
+        },
+    )
+
+    content = response.message.content
+
+    try:
+        result = json.loads(content)
+        return result.get("key_takeaway", "").strip()
+    except (json.JSONDecodeError, AttributeError):
+        return ""
+
+
 # --------------------------------------------------
 # TASK 3: COMBINE RESULTS
 # --------------------------------------------------
+
 
 def process_transcript(transcript):
 
@@ -235,9 +293,12 @@ def process_transcript(transcript):
 
     video_type = classify_video(transcript)
 
+    key_takeway = get_key_takeaways(transcript, recommendations)
+
     result = {
         "video_type": video_type,
-        "items": recommendations if recommendations is not None else []
+        "items": recommendations if recommendations is not None else [],
+        "key_takeaway": key_takeway
     }
 
     return result
@@ -246,7 +307,6 @@ def process_transcript(transcript):
 def read_files(path):
     with open(path, "r", encoding="utf-8") as file:
         return file.read()
-
 
 
 if __name__ == "__main__":
