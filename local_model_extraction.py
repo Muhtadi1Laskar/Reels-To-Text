@@ -184,12 +184,12 @@ VIDEO_TYPE_SCHEMA = {
 def classify_video(transcript):
 
     response = ollama.chat(
-        model="qwen3:4b",
+        model="qwen2.5:1.5b",
         messages=[
             {"role": "system", "content": VIDEO_CLASSIFICATION_PROMPT},
             {"role": "user", "content": transcript},
         ],
-        think=False,
+        # think=False,
         format=VIDEO_TYPE_SCHEMA,
         options={"temperature": 0, "num_ctx": 4096, "num_predict": 64},
     )
