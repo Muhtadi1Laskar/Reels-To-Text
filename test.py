@@ -137,8 +137,7 @@ async def fetch_book_info(client, title, semaphore):
         
         if len(thumbnail_list) > 0:
             thumbnail_part = thumbnail_list[0].get("image") or None
-            if thumbnail_part:
-                thumbnail = thumbnail_part.get("url") if len(thumbnail_list) > 0 else info.get("imageLinks", {}).get("thumbnail")
+            thumbnail = thumbnail_part.get("url") if thumbnail_part else info.get("imageLinks", {}).get("thumbnail")
         
         candidates = {
             "title": info.get("title"),
