@@ -134,10 +134,18 @@ async def fetch_book_info(client, title, semaphore):
 
     for item in data.get("items", []):
         info = item.get("volumeInfo", {})
+
+        if len(thumbnail_list) == 0 or thumbnail_list is None:
+            thumbnail = info.get("imageLinks", {}).get("thumbnail")
+        
         
         if len(thumbnail_list) > 0:
             thumbnail_part = thumbnail_list[0].get("image") or None
-            thumbnail = thumbnail_part.get("url") if thumbnail_part else info.get("imageLinks", {}).get("thumbnail")
+            # thumbnail = thumbnail_part.get("url") if thumbnail_part else info.get("imageLinks", {}).get("thumbnail")
+            if thumbnail_part:
+                thumbnail = thumbnail_part.get("url")
+            else:
+                thumbnail = info.get("imageLinks", {}).get("thumbnail")
         
         candidates = {
             "title": info.get("title"),

@@ -28,8 +28,12 @@ def main():
         )
 
         print(f"\n--- Step 3/5: Extracting entities for '{target_name}' ---")
+        # result_extract = subprocess.run(
+        #     [sys.executable, "-u", "ollma_extract_entities.py", target_name, url],
+        #     check=True
+        # )
         result_extract = subprocess.run(
-            [sys.executable, "-u", "ollma_extract_entities.py", target_name, url],
+            [sys.executable, "-u", "local_model_extraction.py", target_name, url],
             check=True
         )
 

@@ -56,7 +56,7 @@ jobs:
             sleep 1
           done
 
-          ollama pull qwen2.5:1.5b
+          ollama pull qwen3:4b
 
       - name: Run processing pipeline
         env:
