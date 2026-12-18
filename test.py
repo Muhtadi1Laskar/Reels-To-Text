@@ -78,17 +78,23 @@ def fetch_thumbnail_images(name):
         print(f"Network or connection error: {err}")
         return []
 
-async def fetch_book_info(client, title, semaphore):
-    title = title.get("title")
+async def fetch_book_info(client, data, semaphore):
+    title = (data.get("title") or "").strip() 
+    author = (data.get("creator") or "").strip() or None
 
     thumbnail_list = fetch_thumbnail_images(title)
 
     if thumbnail_list is None:
         thumbnail_list = []
 
+    query = f"intitle:'{title}'"
+    if author:
+        query = f"{query}:inauthor:'{author}'"
+
+    print("Selected Query: ", query)
 
     params = {
-        "q": f"intitle:'{title}'",
+        "q": query,
         "key":GOOGLE_BOOKS_API_KEY,
         "maxResults": 1,
     }
@@ -141,7 +147,7 @@ async def fetch_book_info(client, title, semaphore):
         
         if len(thumbnail_list) > 0:
             thumbnail_part = thumbnail_list[0].get("image") or None
-            # thumbnail = thumbnail_part.get("url") if thumbnail_part else info.get("imageLinks", {}).get("thumbnail")
+            
             if thumbnail_part:
                 thumbnail = thumbnail_part.get("url")
             else:

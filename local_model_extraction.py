@@ -114,9 +114,14 @@ def extract_recommendations(transcript):
     if extracted_data:
         for item in extracted_data:
             title = item.get("title")
-            creator = item.get("creator")
+            creator = (item.get("creator") or "").strip()
 
             cleaned_title = clean_title(title)
+
+            if not creator:
+                creator = None
+
+                print("Author: ", creator)
 
             final_result.append(
                 {
@@ -289,7 +294,6 @@ EXTRACTED WORKS:
 # --------------------------------------------------
 # TASK 3: COMBINE RESULTS
 # --------------------------------------------------
-
 
 def process_transcript(transcript):
 

@@ -17,8 +17,9 @@ BEARER_TOKEN = os.getenv("TMDB_API_KEY")
 HEADERS = {"Authorization": f"Bearer {BEARER_TOKEN}"}
 
 
-async def fetch_movie_info(client, title, semaphore):
-    title = title.get("title")
+async def fetch_movie_info(client, data, semaphore):
+    title = (data.get("title") or "").strip() 
+    director = (data.get("creator") or "").strip() or None
 
     async with semaphore:
         try:
