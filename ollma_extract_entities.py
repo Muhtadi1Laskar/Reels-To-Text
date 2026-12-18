@@ -7,38 +7,59 @@ from utils import generate_file_path, parse_file_name, write_json
 # TASK 1: EXTRACT TITLES
 # --------------------------------------------------
 
+# SYSTEM_PROMPT = """
+# You extract book, comic, manga, anime, movie, and TV show titles from text.
+
+# Find every explicitly mentioned work.
+
+# For each work:
+# - Return only its actual title.
+# - Do not include the author's or director's name.
+# - If the text says "Dune by Frank Herbert", return "Dune".
+# - If the text says "I, Robot by Isaac Asimov", return "I, Robot".
+# - Do not invent titles.
+# - Do not extract plot descriptions or ordinary sentences.
+# - Do not exclude a title simply because it is mentioned rather than recommended.
+# - Do not split a single work's title into multiple titles.
+# - Titles may contain words such as "and", "&", "of", or "the".
+# - Treat the complete phrase as one title when it refers to a single identifiable work or series.
+# - Distinguish between a title containing a conjunction and multiple works listed together.
+# - Return the creator's name separately if explicitly mentioned in the text.
+# - The creator may be an author, writer, director, mangaka, or other relevant creator.
+# - Never include the creator's name in the title.
+# - If the creator is not explicitly mentioned, return null.
+# - Do not guess or use external knowledge to identify creators.
+
+# Examples:
+# - "Monk and Robot" → "Monk & Robot"
+# - "Beauty and the Beast" → "Beauty and the Beast"
+# - "Dune and Foundation" → "Dune", "Foundation"
+
+# Return JSON in this format:
+# {"items": ["Title 1", "Title 2"]}
+
+# Return an empty array only if no identifiable works are mentioned.
+# """
+
 SYSTEM_PROMPT = """
-You extract book, comic, manga, anime, movie, and TV show titles from text.
+You extract book, comic, manga, anime, movie, and TV show titles from a transcript.
 
-Find every explicitly mentioned work.
+Extract every work explicitly named in the transcript.
 
-For each work:
-- Return only its actual title.
-- Do not include the author's or director's name.
-- If the text says "Dune by Frank Herbert", return "Dune".
-- If the text says "I, Robot by Isaac Asimov", return "I, Robot".
-- Do not invent titles.
+Rules:
+- Use only the transcript as the source of titles and creators.
+- Return the complete title of each work.
+- Do not include the creator's name in the title.
+- Return the creator separately if explicitly mentioned.
+- If no creator is mentioned, return null.
+- Do not guess missing titles or creators.
 - Do not extract plot descriptions or ordinary sentences.
-- Do not exclude a title simply because it is mentioned rather than recommended.
-- Do not split a single work's title into multiple titles.
-- Titles may contain words such as "and", "&", "of", or "the".
-- Treat the complete phrase as one title when it refers to a single identifiable work or series.
-- Distinguish between a title containing a conjunction and multiple works listed together.
-- Return the creator's name separately if explicitly mentioned in the text.
-- The creator may be an author, writer, director, mangaka, or other relevant creator.
-- Never include the creator's name in the title.
-- If the creator is not explicitly mentioned, return null.
-- Do not guess or use external knowledge to identify creators.
+- Do not split a single title into multiple works.
+- Include works mentioned for comparison, even if they are not recommended.
+- Return each work only once.
 
-Examples:
-- "Monk and Robot" → "Monk & Robot"
-- "Beauty and the Beast" → "Beauty and the Beast"
-- "Dune and Foundation" → "Dune", "Foundation"
-
-Return JSON in this format:
-{"items": ["Title 1", "Title 2"]}
-
-Return an empty array only if no identifiable works are mentioned.
+Return only a JSON object with an "items" array.
+Each item must contain "title" and "creator".
 """
 
 
@@ -47,6 +68,7 @@ FORMAT_SCHEMA = {
     "properties": {"items": {"type": "array", "items": {"type": "string"}}},
     "required": ["items"],
 }
+
 
 def clean_title(title):
     title = title.strip()
@@ -298,7 +320,7 @@ def process_transcript(transcript):
     result = {
         "video_type": video_type,
         "items": recommendations if recommendations is not None else [],
-        "key_takeaway": key_takeway
+        "key_takeaway": key_takeway,
     }
 
     return result

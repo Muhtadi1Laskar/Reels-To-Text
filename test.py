@@ -83,8 +83,6 @@ async def fetch_book_info(client, title, semaphore):
 
     thumbnail_list = fetch_thumbnail_images(title)
 
-    print("FUCKING LIST: ", thumbnail_list)
-
     if thumbnail_list is None:
         thumbnail_list = []
 

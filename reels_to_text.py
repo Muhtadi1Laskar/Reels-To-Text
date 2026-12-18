@@ -39,11 +39,11 @@ def main():
             check=True
         )
 
-        print(f"\n--- Step 6/5: Saving to Database for '{target_name}' ---")
-        result_extract = subprocess.run(
-            [sys.executable, "-u", "store-to-db.py", target_name, url],
-            check=True
-        )
+        # print(f"\n--- Step 6/5: Saving to Database for '{target_name}' ---")
+        # result_extract = subprocess.run(
+        #     [sys.executable, "-u", "store-to-db.py", target_name, url],
+        #     check=True
+        # )
 
         print(f"\nPipeline completed successfully for '{target_name}'!")
 
