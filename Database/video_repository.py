@@ -5,6 +5,13 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
 
     external_data = external_metadata.get("items", []) or []
     key_takeaway = recommendations.get("key_takeway") or ""
+    video_type_to_status_map = {
+        "book": "to_read",
+        "movie": "watch",
+        "comic": "to_read",
+        "anime": "watch",
+        "manga": "to_read"
+    }
 
     conn = get_connection()
 
@@ -61,7 +68,7 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
 
                 items = recommendations.get("items", [])
                 video_type = recommendations.get("video_type", None)
-                status = False
+                status = video_type_to_status_map[video_type.stripe()]
 
                 for item in items:
                     cur.execute("""

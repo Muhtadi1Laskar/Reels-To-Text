@@ -91,8 +91,6 @@ async def fetch_book_info(client, data, semaphore):
     if author:
         query = f"{query}:inauthor:'{author}'"
 
-    print("Selected Query: ", query)
-
     params = {
         "q": query,
         "key":GOOGLE_BOOKS_API_KEY,
@@ -147,7 +145,7 @@ async def fetch_book_info(client, data, semaphore):
         
         if len(thumbnail_list) > 0:
             thumbnail_part = thumbnail_list[0].get("image") or None
-            
+
             if thumbnail_part:
                 thumbnail = thumbnail_part.get("url")
             else:

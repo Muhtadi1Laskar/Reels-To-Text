@@ -46,7 +46,7 @@ def intialize_database():
                         creator TEXT,
                         is_recommended BOOLEAN NOT NULL DEFAULT FALSE,
                         category VARCHAR(50),
-                        status BOOL
+                        status TEXT
                     );
                 """)
 
