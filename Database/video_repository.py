@@ -68,7 +68,7 @@ def save_video(account_id, video_metadata, recommendations, external_metadata):
 
                 items = recommendations.get("items", [])
                 video_type = recommendations.get("video_type", None)
-                status = video_type_to_status_map[video_type.stripe()]
+                status = video_type_to_status_map[video_type.strip()]
 
                 for item in items:
                     cur.execute("""
