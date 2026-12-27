@@ -121,8 +121,6 @@ def extract_recommendations(transcript):
             if not creator:
                 creator = None
 
-                print("Author: ", creator)
-
             final_result.append(
                 {
                     "title": cleaned_title, 

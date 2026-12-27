@@ -9,7 +9,7 @@ def intialize_database():
                 cur.execute(""" 
                     CREATE TABLE IF NOT EXISTS accounts (
                         account_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                        username VARCHAR(30) NOT NULL,
+                        username TEXT NOT NULL,
                         account_url TEXT NOT NULL,
                         website_url TEXT NOT NULL,
 
