@@ -2,6 +2,6 @@ __pycache__/
 *.py[cod]
 .env
 
-video/
-output-text/
-output-results/
+# video/
+# output-text/
+# output-results/

@@ -1,0 +1,66 @@
+{
+    "video_type": "book",
+    "items": [
+        {
+            "title": "Liberation of Sita",
+            "creator": "Volga",
+            "recommendation": false
+        },
+        {
+            "title": "Perfection",
+            "creator": null,
+            "recommendation": false
+        },
+        {
+            "title": "Shy",
+            "creator": "Max Porter",
+            "recommendation": false
+        },
+        {
+            "title": "Small Boat",
+            "creator": null,
+            "recommendation": false
+        },
+        {
+            "title": "Soul Eat In The Day",
+            "creator": "Claire Keegan",
+            "recommendation": false
+        },
+        {
+            "title": "A Sound For The Wild built",
+            "creator": null,
+            "recommendation": false
+        },
+        {
+            "title": "Dora",
+            "creator": "Anukriti Upadhyay",
+            "recommendation": false
+        },
+        {
+            "title": "Jack Higgins mysteries",
+            "creator": "Jack Higgins",
+            "recommendation": false
+        },
+        {
+            "title": "Simple Passion",
+            "creator": "Annie Ernau",
+            "recommendation": false
+        },
+        {
+            "title": "Georgia Simenon",
+            "creator": null,
+            "recommendation": false
+        },
+        {
+            "title": "The yellow wallpaper",
+            "creator": null,
+            "recommendation": false
+        },
+        {
+            "title": "IT",
+            "creator": "Roxane Gay",
+            "recommendation": false
+        }
+    ],
+    "key_takeaway": "This video recommends short books that offer unique perspectives and explore various themes such as self-respect, social commentary, regret, crime, madness, trauma, and life's purpose."
+}
