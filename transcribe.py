@@ -9,9 +9,7 @@ def main():
 
     # The path where the transcribed text will be saved
     transcript_file_path = f"{file_name}/transcription.txt"
-    result_folder_path = generate_file_path(
-        "output-results", transcript_file_path
-    )
+    result_folder_path = generate_file_path("output-results", transcript_file_path)
 
     if Path(result_folder_path).exists():
         print("The transcription already exists. Moving to the next step\n")
